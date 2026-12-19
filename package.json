@@ -1,0 +1,16 @@
+{
+  "name": "hstu-campus-chargeops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "韩师校园内电动车充电管理系统，web/server 分离演示实现。",
+  "scripts": {
+    "server": "node server/server.js",
+    "web": "node web/static-server.js",
+    "dev": "node scripts/dev.js",
+    "check": "node --check server/server.js && node --check web/static-server.js && node --check web/app.js && node --check scripts/dev.js && node --check scripts/smoke.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

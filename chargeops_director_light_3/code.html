@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChargeOps Director - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Hanken+Grotesk', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .chart-bar { transition: height 1s ease-out; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#545c72",
+                        "surface-variant": "#e0e3e5",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-tint": "#005ac2",
+                        "on-secondary-fixed": "#0b1c30",
+                        "outline": "#727785",
+                        "secondary": "#505f76",
+                        "surface-container-highest": "#e0e3e5",
+                        "primary-fixed": "#d8e2ff",
+                        "on-primary-fixed": "#001a42",
+                        "tertiary-container": "#6c748b",
+                        "surface-container-high": "#e6e8ea",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#2d3133",
+                        "on-tertiary-container": "#fefcff",
+                        "on-tertiary-fixed-variant": "#3f465c",
+                        "surface-bright": "#f7f9fb",
+                        "surface-container-low": "#f2f4f6",
+                        "inverse-primary": "#adc6ff",
+                        "outline-variant": "#c2c6d6",
+                        "primary-container": "#2170e4",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#004395",
+                        "on-background": "#191c1e",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#0058be",
+                        "inverse-on-surface": "#eff1f3",
+                        "background": "#f7f9fb",
+                        "primary-fixed-dim": "#adc6ff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-primary-container": "#fefcff",
+                        "tertiary-fixed-dim": "#bec6e0",
+                        "on-secondary-container": "#54647a",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#424754",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "on-surface": "#191c1e",
+                        "surface-dim": "#d8dadc",
+                        "surface-container": "#eceef0",
+                        "on-tertiary-fixed": "#131b2e",
+                        "tertiary-fixed": "#dae2fd",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface": "#f7f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "20px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "margin-desktop": "32px",
+                        "md": "16px",
+                        "xl": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Hanken Grotesk"],
+                        "body-sm": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-xl": ["Hanken Grotesk"],
+                        "label-sm": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-md": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface overflow-x-hidden">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-bright dark:bg-inverse-surface flex flex-col p-md space-y-base z-50 border-r border-outline-variant transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-md mb-xl px-sm">
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" data-icon="electric_bolt" style="font-variation-settings: 'FILL' 1;">electric_bolt</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md text-primary">ChargeOps</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Director Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-on-surface-variant/10 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-label-md text-label-md">Map</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-fixed dark:bg-secondary-fixed-dim text-on-secondary-fixed font-semibold rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-on-surface-variant/10 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="ev_station">ev_station</span>
+<span class="font-label-md text-label-md">Charging Stations</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-on-surface-variant/10 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-label-md text-label-md">Users</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-on-surface-variant/10 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</nav>
+<div class="pt-xl border-t border-outline-variant">
+<button class="w-full bg-primary text-on-primary py-md rounded-xl font-label-md text-label-md flex items-center justify-center gap-sm hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                Add Station
+            </button>
+<a class="mt-md flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<main class="ml-[280px] min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-surface-dim h-16 border-b border-outline-variant dark:border-outline flex justify-between items-center px-margin-desktop w-full sticky top-0 z-40">
+<div class="flex items-center bg-surface-container-low rounded-full px-md py-xs w-96">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-full ml-sm" placeholder="Search analytics, stations, or alerts..." type="text"/>
+</div>
+<div class="flex items-center gap-lg">
+<button class="font-label-md text-label-md text-primary flex items-center gap-xs cursor-pointer">
+                    Support
+                </button>
+<div class="flex items-center gap-md">
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<img alt="User profile photo" class="w-10 h-10 rounded-full object-cover" data-alt="Close-up professional portrait of a tech executive in a brightly lit modern office setting. The individual is wearing a crisp white shirt and navy blazer, projecting an image of reliability and professional leadership. Soft natural light from a window fills the frame, creating a clean light-mode aesthetic consistent with high-end corporate branding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1uBzb2jx8nD2nwmBKhSXlTUzSHxGDepBHzzHEdf6WfvdZMFtgNTM2AFwYIOKvKwlpS9S1JFC2pAaHh0TjGtFF_8rD-D86roOQbndHmDiT0M7yBF-cms_jS7h0_f8qY4C4Y9iyfYvP4jxb_Jhgm8ApO_D19ELR1WKtKsCi7U1zxj6ZDJRWdxrPRNmXTGsLtHd_wEZVC9HT_8eNVTI1BdvwzGgwLsLZ0ba_FiXjxyvQcyQb4kULns4lie4z3edudPukAH60_xzHOyg0"/>
+<div class="hidden lg:block text-left">
+<p class="font-label-md text-label-md text-on-surface leading-tight">Alex Rivera</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Fleet Manager</p>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<div class="p-margin-desktop space-y-lg">
+<!-- Header Section -->
+<div class="flex justify-between items-end">
+<div>
+<h2 class="font-headline-xl text-headline-xl text-on-surface">Director Dashboard</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Real-time infrastructure oversight for Greater Metropolitan Area.</p>
+</div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant bg-surface-container-lowest rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+                        Last 24 Hours
+                    </button>
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant bg-surface-container-lowest rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+                        Export PDF
+                    </button>
+</div>
+</div>
+<!-- Key Metrics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Total Charging -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-sm transition-all">
+<div class="flex justify-between items-start mb-sm">
+<div class="p-sm bg-primary/10 text-primary rounded-lg">
+<span class="material-symbols-outlined" data-icon="battery_charging_full">battery_charging_full</span>
+</div>
+<span class="text-on-tertiary-fixed-variant bg-tertiary-fixed font-label-sm text-label-sm px-xs py-[2px] rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="trending_up">trending_up</span>
+                            12.5%
+                        </span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Total Charging</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">1,284 MWh</h3>
+</div>
+<!-- Active Sessions -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-sm transition-all">
+<div class="flex justify-between items-start mb-sm">
+<div class="p-sm bg-secondary-container text-secondary rounded-lg">
+<span class="material-symbols-outlined" data-icon="dynamic_feed">dynamic_feed</span>
+</div>
+<span class="text-on-tertiary-fixed-variant bg-tertiary-fixed font-label-sm text-label-sm px-xs py-[2px] rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="trending_up">trending_up</span>
+                            4.2%
+                        </span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Active Sessions</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">342</h3>
+</div>
+<!-- Total Revenue -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-sm transition-all">
+<div class="flex justify-between items-start mb-sm">
+<div class="p-sm bg-tertiary-fixed text-on-tertiary-fixed-variant rounded-lg">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+</div>
+<span class="text-on-tertiary-fixed-variant bg-tertiary-fixed font-label-sm text-label-sm px-xs py-[2px] rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="trending_up">trending_up</span>
+                            8.1%
+                        </span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Total Revenue</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">$24,910</h3>
+</div>
+<!-- Station Uptime -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-sm transition-all">
+<div class="flex justify-between items-start mb-sm">
+<div class="p-sm bg-secondary-fixed text-on-secondary-fixed-variant rounded-lg">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+</div>
+<span class="text-error font-label-sm text-label-sm px-xs py-[2px] bg-error-container rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="trending_down">trending_down</span>
+                            0.3%
+                        </span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant">Station Uptime</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">99.7%</h3>
+</div>
+</div>
+<!-- Main Insights Grid -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Charging Demand Trends (Large Chart) -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col">
+<div class="flex justify-between items-center mb-xl">
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface">Charging Demand Trends</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time load distribution across the network</p>
+</div>
+<div class="flex gap-sm">
+<div class="flex items-center gap-base">
+<span class="w-3 h-3 bg-primary rounded-full"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Peak Demand</span>
+</div>
+<div class="flex items-center gap-base">
+<span class="w-3 h-3 bg-secondary-fixed-dim rounded-full"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Average Demand</span>
+</div>
+</div>
+</div>
+<div class="flex-1 flex items-end justify-between h-64 gap-md px-md">
+<!-- Chart Bars (Mock) -->
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 45%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">08:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 65%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 85%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">12:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 100%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">14:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 75%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">16:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-primary rounded-t-lg" style="height: 60%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">18:00</span>
+</div>
+<div class="flex flex-col items-center gap-sm flex-1">
+<div class="chart-bar w-full max-w-[40px] bg-secondary-fixed-dim rounded-t-lg" style="height: 40%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">20:00</span>
+</div>
+</div>
+</div>
+<!-- Recent Alerts -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex-1">
+<div class="flex justify-between items-center mb-md">
+<h4 class="font-headline-md text-headline-md text-on-surface">Recent Alerts</h4>
+<span class="bg-error-container text-error font-label-sm text-label-sm px-sm py-xs rounded-full">3 Critical</span>
+</div>
+<div class="space-y-md">
+<div class="flex gap-md items-start p-sm bg-surface-container-low rounded-xl">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Voltage Instability</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Station #42-B, Downtown Hub</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-xs">2 min ago</span>
+</div>
+</div>
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded-xl transition-colors">
+<span class="material-symbols-outlined text-tertiary" data-icon="info">info</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Maintenance Due</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Westside Supercharger Cluster</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-xs">45 min ago</span>
+</div>
+</div>
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded-xl transition-colors">
+<span class="material-symbols-outlined text-primary" data-icon="cloud_done">cloud_done</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Update Successful</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Firmware v2.4.1 deployed to all</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-xs">2 hours ago</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-lg text-primary font-label-md text-label-md py-sm hover:underline">View All Alerts</button>
+</div>
+</div>
+<!-- Top Performing Stations -->
+<div class="col-span-12 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-lg py-md border-b border-outline-variant flex justify-between items-center">
+<h4 class="font-headline-md text-headline-md text-on-surface">Top Performing Stations</h4>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<table class="w-full text-left">
+<thead class="bg-surface-container-low">
+<tr>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Station Name</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Location</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sessions</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Energy (kWh)</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Revenue</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Downtown Plaza Hub</span>
+</div>
+</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface-variant">Central Business District</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">1,402</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">24,500</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">$3,675</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-1 bg-green-100 text-green-700 px-sm py-xs rounded-full font-label-sm text-label-sm">
+<span class="w-2 h-2 bg-green-500 rounded-full"></span> Active
+                                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">North Mall Express</span>
+</div>
+</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface-variant">Retail District North</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">1,120</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">18,900</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">$2,835</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-1 bg-green-100 text-green-700 px-sm py-xs rounded-full font-label-sm text-label-sm">
+<span class="w-2 h-2 bg-green-500 rounded-full"></span> Active
+                                    </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">South Harbor Terminal</span>
+</div>
+</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface-variant">Logistics Zone</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">984</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">15,400</td>
+<td class="px-lg py-md font-body-sm text-body-sm text-on-surface">$2,310</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 px-sm py-xs rounded-full font-label-sm text-label-sm">
+<span class="w-2 h-2 bg-amber-500 rounded-full"></span> Warning
+                                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<footer class="mt-auto py-lg px-margin-desktop border-t border-outline-variant flex justify-between items-center text-on-surface-variant">
+<p class="font-body-sm text-body-sm">© 2024 ChargeOps Director. All rights reserved.</p>
+<div class="flex gap-lg font-label-sm text-label-sm">
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-primary transition-colors" href="#">System Status</a>
+</div>
+</footer>
+</main>
+<script>
+        // Simple Micro-interaction for chart bars
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.chart-bar');
+            bars.forEach(bar => {
+                const height = bar.style.height;
+                bar.style.height = '0%';
+                setTimeout(() => {
+                    bar.style.height = height;
+                }, 300);
+            });
+        });
+    </script>
+</body></html>

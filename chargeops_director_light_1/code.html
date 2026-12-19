@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChargeOps Director - User Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Hanken+Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for data density */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#545c72",
+                        "surface-variant": "#e0e3e5",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-tint": "#005ac2",
+                        "on-secondary-fixed": "#0b1c30",
+                        "outline": "#727785",
+                        "secondary": "#505f76",
+                        "surface-container-highest": "#e0e3e5",
+                        "primary-fixed": "#d8e2ff",
+                        "on-primary-fixed": "#001a42",
+                        "tertiary-container": "#6c748b",
+                        "surface-container-high": "#e6e8ea",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#2d3133",
+                        "on-tertiary-container": "#fefcff",
+                        "on-tertiary-fixed-variant": "#3f465c",
+                        "surface-bright": "#f7f9fb",
+                        "surface-container-low": "#f2f4f6",
+                        "inverse-primary": "#adc6ff",
+                        "outline-variant": "#c2c6d6",
+                        "primary-container": "#2170e4",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#004395",
+                        "on-background": "#191c1e",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#0058be",
+                        "inverse-on-surface": "#eff1f3",
+                        "background": "#f7f9fb",
+                        "primary-fixed-dim": "#adc6ff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-primary-container": "#fefcff",
+                        "tertiary-fixed-dim": "#bec6e0",
+                        "on-secondary-container": "#54647a",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#424754",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "on-surface": "#191c1e",
+                        "surface-dim": "#d8dadc",
+                        "surface-container": "#eceef0",
+                        "on-tertiary-fixed": "#131b2e",
+                        "tertiary-fixed": "#dae2fd",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface": "#f7f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "20px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "margin-desktop": "32px",
+                        "md": "16px",
+                        "xl": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Hanken Grotesk"],
+                        "body-sm": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-xl": ["Hanken Grotesk"],
+                        "label-sm": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-md": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden">
+<!-- SideNavBar (Authority: JSON & Context) -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-bright border-r border-outline-variant flex flex-col p-md space-y-base z-50 transition-all duration-200 ease-in-out">
+<div class="flex items-center gap-md mb-xl px-sm">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary leading-tight">ChargeOps</h1>
+<p class="font-label-md text-label-md text-on-surface-variant/70">Director Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md rounded-xl" href="#">
+<span class="material-symbols-outlined">map</span>
+                Map
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md rounded-xl" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md rounded-xl" href="#">
+<span class="material-symbols-outlined">ev_station</span>
+                Charging Stations
+            </a>
+<!-- Active Navigation State: Users -->
+<a class="flex items-center gap-md px-md py-sm bg-secondary-fixed text-on-secondary-fixed font-semibold rounded-xl" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+                Users
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md rounded-xl" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="pt-base border-t border-outline-variant">
+<button class="w-full flex items-center gap-md px-md py-sm text-error hover:bg-error-container/20 transition-colors font-label-md text-label-md rounded-xl">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-[280px] h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar -->
+<header class="w-full h-16 bg-surface flex justify-between items-center px-margin-desktop border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-lg flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-body-md">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 font-body-sm text-body-sm focus:ring-2 focus:ring-primary/20" placeholder="Search drivers, ID or phone..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center gap-sm px-md h-10 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors font-label-md text-label-md">
+<span class="material-symbols-outlined">help</span>
+                    Support
+                </button>
+<div class="w-px h-6 bg-outline-variant mx-sm"></div>
+<div class="flex items-center gap-sm cursor-pointer hover:bg-surface-container-low p-1 rounded-full pr-md transition-colors">
+<img alt="User profile photo" class="w-8 h-8 rounded-full bg-secondary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDetD2DQ9XiKy97SEW2OV8zsY3pm6IgDRvuraAUtPw7O2LfzrWVRT8ZxMSGqVb-ilV9QZsfqol-JZAzqUl0zNltHfFuws4ORTfaXdxG52LdrAsYgJbSKqegWBCJL62q1SVo5LeCoyBQcUv1c43D5UUX66mF74KX_cvXEWklhnPBg8dlM-HHEiGJ76y42_70r4jAxN2bjZq7wmWg4zF-fkklYlF9NnmNox9FtEGZ-zzzPmWi1SMaTB4WWW-eAacamxyOG4-mNiATsWiv"/>
+<span class="font-label-md text-label-md text-on-surface-variant">Director Admin</span>
+</div>
+</div>
+</header>
+<!-- Scrollable Dashboard Content -->
+<div class="flex-1 overflow-y-auto p-margin-desktop space-y-lg">
+<!-- Page Header & Action -->
+<div class="flex items-end justify-between">
+<div>
+<h2 class="font-headline-xl text-headline-xl text-on-surface mb-xs">User Management</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Oversee driver registrations, wallet balances, and charging activity.</p>
+</div>
+<button class="bg-primary text-on-primary px-lg py-sm rounded-xl font-label-md text-label-md flex items-center gap-sm hover:bg-primary-container transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined">person_add</span>
+                    Register Driver
+                </button>
+</div>
+<!-- Summary Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Total Drivers -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-sm">Total Registered</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">12,482</h3>
+<div class="flex items-center gap-xs mt-sm text-green-600 font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+                            +12% from last month
+                        </div>
+</div>
+<div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[32px]">group</span>
+</div>
+</div>
+<!-- Active Today -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-sm">Active Today</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">3,104</h3>
+<div class="flex items-center gap-xs mt-sm text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            Live sessions in progress
+                        </div>
+</div>
+<div class="w-14 h-14 bg-secondary-fixed/50 rounded-full flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[32px]">bolt</span>
+</div>
+</div>
+<!-- Reliability Score -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-sm">Fleet Reliability</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">98.4%</h3>
+<div class="w-32 h-1.5 bg-outline-variant rounded-full mt-sm overflow-hidden">
+<div class="bg-primary h-full w-[98.4%]"></div>
+</div>
+</div>
+<div class="w-14 h-14 bg-tertiary-fixed rounded-full flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[32px]">verified</span>
+</div>
+</div>
+</div>
+<!-- Drivers Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-low/30">
+<h4 class="font-headline-md text-headline-md text-on-surface">Registered Drivers</h4>
+<div class="flex gap-sm">
+<button class="px-md py-1.5 border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-low flex items-center gap-sm transition-colors">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+                            Filter
+                        </button>
+<button class="px-md py-1.5 border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-low flex items-center gap-sm transition-colors">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                            Export
+                        </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Driver ID</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Name &amp; Details</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Phone</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Balance</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Total Charging</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase">Last Active</th>
+<th class="px-md py-md font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-lowest transition-colors group">
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface-variant">DRV-9021</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<img alt="Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="Close-up portrait of a professional driver with a friendly expression, soft daylight from a side window, corporate branding background, photography in high-key lighting style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV7CyokEsIoguaxmujhkwmpgciWb1wYuDxAy_Tkz0uzmmn164DElvS0y_iPFDSM7qkht8_Hi1hQzayrt2s-vKUWPstFKcm5vwNKoGXqSghvbnLHJKXhYVm-xsLPJrSqdgnFdIs2r1YZ2qcxfw3zTeAz7AKiiUpdY4zpMx9C9VLQSTaFpNsw-o1Dd5epFoVM1WHoQAaQurmD3CNouyCp1uf120A96UA8Lx68XPHKR6zsrh12NReAjZHZk1kYWszv22sUUlxCJnx6pvN"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Alex Morgan</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant/70">alex.m@fleet.com</p>
+</div>
+</div>
+</td>
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface">+1 (555) 012-3456</td>
+<td class="px-md py-md">
+<span class="font-label-md text-label-md text-on-surface">$428.50</span>
+</td>
+<td class="px-md py-md">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">1,240.5 kWh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">84 sessions</span>
+</div>
+</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+<span class="font-body-sm text-body-sm text-on-surface">2 mins ago</span>
+</div>
+</td>
+<td class="px-md py-md text-right">
+<button class="p-2 hover:bg-primary/10 text-primary rounded-lg transition-colors material-symbols-outlined">edit_square</button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors material-symbols-outlined">block</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-lowest transition-colors group">
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface-variant">DRV-8842</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<img alt="Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="Profile photo of a logistics manager, clear studio lighting with a neutral gray background, modern professional attire, clean minimalist aesthetic consistent with a light-mode enterprise software interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA09gg2Hx8_TCcZP9l0hW22PksYNhlH3v4E7ECZFgsaw286Vr0teKKSJeEys9VczvBiTo_9ifSwCez-8bpIcsSbUlNSKRH0opXcVLkOeJ_VQIfZlis1MfFZYVl-LmDR-USXl_G1oh1R0ya_DuxBcxQ7WlpYyxoh-LRfOv9KEYeafwnkEcVmIfs2LS2kv78XlNnXIQDSRBju1N1O9hNfnKVa51Qqyc7ThGKi94fZJos6nXTTnagaDFIF7fVk82slU4gVH7Ao7_yFGyZ9"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Sarah Chen</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant/70">schen@global.net</p>
+</div>
+</div>
+</td>
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface">+1 (555) 987-6543</td>
+<td class="px-md py-md">
+<span class="font-label-md text-label-md text-error">-$12.00</span>
+</td>
+<td class="px-md py-md">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">850.2 kWh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">42 sessions</span>
+</div>
+</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 hours ago</span>
+</div>
+</td>
+<td class="px-md py-md text-right">
+<button class="p-2 hover:bg-primary/10 text-primary rounded-lg transition-colors material-symbols-outlined">edit_square</button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors material-symbols-outlined">block</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-lowest transition-colors group">
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface-variant">DRV-7401</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<img alt="Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="Portrait of an electric vehicle driver, vibrant outdoor morning light, urban tech hub environment blurred in the background, sharp focus on subject, professional and trustworthy mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWZn6nJml73P9X5Ok6MBJjOTnnqVJF-mMeRuYc7rW3YoxYCZak2BpoL2DaXHZLsoWw9YqzzHKQV2lFqW1eFGs7M_HRIKxVS_sw260HVZaNcww8S8hGIkEMQ52083qbXt9ieT8Ep3UQCBOpQLVU5uKQXDQsQC_4KGII809EpP1a5qHAYw7x_snY_b8yRM0IS8yPgrtbyLX9t_MDUWEZ36PL9TbsXtRiaTOnvMBk4BFvFIldJMYCv814Bz_eWuWD6wioSdGog_T6keDI"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface">James Rodriguez</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant/70">j.rod@fastfleet.io</p>
+</div>
+</div>
+</td>
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface">+1 (555) 246-8135</td>
+<td class="px-md py-md">
+<span class="font-label-md text-label-md text-on-surface">$1,050.00</span>
+</td>
+<td class="px-md py-md">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">3,420.9 kWh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">215 sessions</span>
+</div>
+</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Online Now</span>
+</div>
+</td>
+<td class="px-md py-md text-right">
+<button class="p-2 hover:bg-primary/10 text-primary rounded-lg transition-colors material-symbols-outlined">edit_square</button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors material-symbols-outlined">block</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-lowest transition-colors group">
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface-variant">DRV-6129</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<img alt="Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="Headshot of a corporate employee in a bright modern office, natural lighting, soft blue accents in the background, professional and crisp visual style for a management interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmCYbsx5g9n-yc4P_CfwjLzvxO0dIEXz_s1uZCT4KDO6kiFfvKU5YGAaYB_NIQJW4aajzCyCST600a77X6UxvXiT18lhUEMbvSbf7PpiXboTsQVo3lAdXieDnt1_c4iq0li-aehUuh-tsRGF95S1fUROv6EL62qwlQjan_x4NSsfDrRYgF4RSh8eYXO2GqNybH1tutyybvVs8tqzZC-UcgUushEfhHV199_mx1lm-6Om1XXdhcbXlzRa-7B7Y1JKnx2tzGqyitlxXL"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Linda Taylor</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant/70">linda.t@logistic.com</p>
+</div>
+</div>
+</td>
+<td class="px-md py-md font-body-sm text-body-sm text-on-surface">+1 (555) 369-1472</td>
+<td class="px-md py-md">
+<span class="font-label-md text-label-md text-on-surface">$15.20</span>
+</td>
+<td class="px-md py-md">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">112.5 kWh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">12 sessions</span>
+</div>
+</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Yesterday</span>
+</div>
+</td>
+<td class="px-md py-md text-right">
+<button class="p-2 hover:bg-primary/10 text-primary rounded-lg transition-colors material-symbols-outlined">edit_square</button>
+<button class="p-2 hover:bg-error/10 text-error rounded-lg transition-colors material-symbols-outlined">block</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-md bg-surface-container-low/30 border-t border-outline-variant flex justify-between items-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Showing 1-10 of 12,482 drivers</p>
+<div class="flex items-center gap-xs">
+<button class="p-1 border border-outline-variant rounded hover:bg-surface-container-low transition-colors disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded font-label-md text-label-md">1</button>
+<button class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded font-label-md text-label-md">2</button>
+<button class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded font-label-md text-label-md">3</button>
+<span class="px-1 text-on-surface-variant">...</span>
+<button class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded font-label-md text-label-md">1248</button>
+<button class="p-1 border border-outline-variant rounded hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Insights / Asymmetric Section -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter pb-xl">
+<div class="lg:col-span-8 bg-primary/5 border border-primary/20 rounded-xl p-lg flex items-center gap-lg">
+<div class="p-md bg-primary rounded-2xl text-on-primary">
+<span class="material-symbols-outlined text-[40px]">loyalty</span>
+</div>
+<div>
+<h5 class="font-headline-md text-headline-md text-primary mb-xs">Driver Loyalty Program Active</h5>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg">
+                            Drivers with over 1,000 kWh this month qualify for the "Green Star" rebate. 
+                            <strong>142 drivers</strong> have already reached this milestone.
+                        </p>
+</div>
+</div>
+<div class="lg:col-span-4 bg-secondary-fixed/30 border border-outline-variant rounded-xl p-lg flex flex-col justify-center">
+<p class="font-label-sm text-label-sm text-on-secondary-fixed/70 uppercase mb-sm">Fleet Health Status</p>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-[32px] text-green-600">health_and_safety</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">No Security Incidents</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last 30 days are clear</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB Suppression: Per guidance, FAB is suppressed on User Management screen to avoid cluttering table views -->
+</body></html>

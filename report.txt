@@ -1,0 +1,138 @@
+韩师校园内电动车充电管理系统项目研究报告
+
+1. 需求分析
+
+1.1 项目背景描述
+随着校园内电动车数量的快速增长，充电需求与充电资源管理不当之间的矛盾日益突出，成为影响学生日常生活体验和校园管理效率的典型痛点。本项目面向韩师校园内“充电难、管理乱、纠纷多”的现实问题，设计并实现一个信息化充电管理系统。
+
+系统面向游客、注册用户和管理员三类参与者。游客可以查看校园充电桩分布地图和实时状态；游客可通过手机号或智慧韩园统一认证方式注册成为系统用户；注册用户可使用预约、导航、扫码启停、订单查询、账单追溯、工单上报等完整功能；管理员可维护用户、充电桩、订单和工单，实现设备运营与校园秩序治理闭环。
+
+典型充电业务流程为：身份认证、状态查询与预约、定位导航、扫码确认、支付授权与供电、停止充电与费用结算。系统以充电订单作为核心业务流转单元，记录用户、设备、时长、电量、金额和支付状态，支持历史账单与交易明细实时追溯。
+
+1.2 系统需求分析
+
+1.2.1 业务流程建模
+围绕“用户充电”主线，系统业务流程划分为用户注册与登录、充电桩查询与预约、导航到达、扫码确认、充电控制、订单生成、支付结算和售后工单处理。业务流程建模明确了各环节的先后关系、数据流转路径和系统功能边界，为模块划分与接口设计提供依据。
+
+1.2.2 用例建模
+系统参与者包括游客、注册用户和管理员。
+
+游客用例包括：浏览充电桩分布地图、查看充电桩状态信息、注册账号、登录系统。
+
+注册用户用例包括：登录系统、查询充电桩信息、查看智能推荐充电桩、收藏常用充电桩、订阅设备可用提醒、预约充电桩、接收队首到号提醒、导航到充电桩、扫码使用充电桩、选择充电模式、管理充电方案预设、发起或停止充电、查看订单信息、提交订单申诉、管理个人信息、管理车辆档案、上报故障或违规占位。
+
+管理员用例包括：登录后台系统、管理用户信息、封禁/恢复/销号用户账号、新增/编辑/删除充电桩设备、管理订单信息、标记异常订单、处理订单申诉、处理订单退款、处理工单投诉、维护设备状态、配置计费规则、发布运行告警、记录维护台账、触发信用惩罚机制。
+
+1.2.3 系统模块划分
+用户管理模块：实现账号密码注册登录、旧密码校验改密、手机号验证码快捷登录、智慧韩园统一认证模拟登录、身份认证、个人信息维护、车辆档案管理、充电方案预设管理、账号封禁、恢复与软销号。车辆档案记录车辆名称、车牌或车贴编号、电池容量和默认车辆，便于充满即停模式自动引用电池容量；充电方案预设记录常用模式、目标时长、目标电量、目标百分比和预授权金额，便于用户在扫码充电时一键套用。账号销号后保留历史订单、流水和工单关联用于审计追溯，并自动取消该用户未使用预约、释放队列。
+充电桩管理模块：展示充电桩分布、编号、区域、状态、接口数量、接口级占用状态、排队人数、心跳状态、最近遥测、有效预约队列、活动充电订单、常用收藏人数和告警信息；每个接口可显示空闲、占用、故障或离线状态，并关联占用订单、使用用户和开始时间；注册用户可将宿舍、图书馆等高频使用设备加入常用列表并按常用筛选，也可对当前不可用设备订阅“可用时提醒”，当维修恢复、心跳恢复或接口释放后系统自动通知；管理员可新增设备、编辑设备资料、调整接口与价格，并在设备无充电中订单和有效预约时安全删除设备。
+预约与导航模块：支持用户对空闲或可排队设备进行预约，并根据用户当前位置和充电桩坐标估算校园步行距离、预计时间和分步路线；系统可综合距离、接口可用数、排队人数、价格、评分和常用收藏生成智能推荐列表，帮助用户优先选择更合适的充电桩。
+预约管理模块：支持注册用户查看自己的预约记录、排队位置、预计等待时间、保留截止时间和剩余保留分钟数，并可取消未使用预约；系统按预约公平性规则限制每名用户可保留的有效预约数量和单个充电桩的最大排队人数，避免少数用户长期占用预约资源；当预约成为队首且设备存在可用接口时，系统记录 readyNotifiedAt、readyPileStatus 并发送“预约设备已可用”到号提醒，前端在预约列表和设备队列中展示“已到号”；用户到场扫码启动充电后，系统自动将对应预约核销为已使用，并释放对应充电桩队列；预约超过保留时长仍未到场时，系统自动标记过期、释放队列并按规则扣减信用分。
+充电控制模块：支持扫码或手动编号确认设备，可从二维码 URL、pileId 参数或手动输入编号中识别充电桩，选择按时长、按电量或充满即停模式，设置目标时长、电量或电池百分比；用户可选择已保存车辆档案，系统在未手动填写电池容量时自动使用车辆档案中的 batteryKwh 计算充满即停预估；用户也可选择已保存的充电方案预设，自动填入模式、目标参数和预授权金额；启动前可预估时长、电量、费用、预授权金额和校园总负载，确认后由系统分配最小可用接口编号并完成远程启停控制，设备全部接口被占用或启动后超过校园配电负载上限时拒绝启动。
+订单与支付模块：生成充电订单，记录充电起止时间、电量、费用、预估目标、实时进度、停止原因和支付状态，支持账单查询与电子凭证生成；达到预设目标后，后端自动断电结算；余额不足时生成待支付账单，用户充值后可完成补缴；用户可对已完成订单提交费用或设备异常申诉并上传证据 URL；管理员可对异常订单和用户申诉进行标记、复核和退款处理。
+评价与评分模块：支持用户对已完成并已支付的订单提交星级、标签和文字评价；系统按充电桩汇总平均评分、低分数量和最近反馈，为管理员发现体验差或隐患设备提供依据。
+后台管理模块：供管理员统一管理用户、设备、订单、活动充电会话和运营统计，支持按日/周/月生成运营报表，汇总实收金额、退款、电量、订单、预约、爽约、申诉、工单、充后占位超时、校园当前负载和设备利用率，异常情况下可执行紧急停止。
+工单管理模块：支持用户提交故障或违规占位投诉，记录文字描述和证据 URL；管理员可查看证据、填写审核结论与备注、处理工单，并可结合信用分限制预约权限；设备故障工单被核实后，系统自动将关联充电桩标记为故障，生成维护台账和运行告警，并把维护单号、告警编号回写到工单中。
+通知与信用模块：支持用户查看系统通知、标记已读、追溯信用分变化记录；预约成为队首且设备可用时会生成 reservation_ready 通知，提醒用户在保留时间内到场扫码；用户订阅不可用设备后，系统在设备恢复空闲或接口释放时生成 availability 通知并关闭订阅；违规占位工单核实后可触发信用扣分，预约超时未到场也会形成轻微信用惩罚；充电订单结算后系统生成挪车确认截止时间，用户可确认已挪车，超时未确认时自动通知并按规则扣减信用分。
+审计日志模块：记录登录、预约、充值、充电启停、工单处理、设备维护、计费配置等关键操作，便于后台追责和运行审查。
+钱包与财务模块：支持校园钱包余额查询、模拟充值、启动前费用预估、充电前预授权、停止后按实际用电量扣费、待支付账单补缴、异常订单退款，并生成可追溯的交易流水和订单电子凭证。
+运维告警模块：支持管理员发布设备告警、记录维护台账、按区域查看设备运行情况；维护记录可携带设备下一状态，维修完成后自动恢复设备可用接口、清除离线保护、发布恢复告警并写入审计日志；系统可根据心跳超时自动标记设备离线并生成告警，提高设备可靠性和故障响应效率。
+物联网遥测模块：支持充电桩上报功率、电压、电流、温度、网络延迟等运行数据，管理员可模拟心跳用于演示和测试；离线设备恢复心跳后，系统自动恢复设备在线状态并记录审计日志；当充电中设备上报高温遥测时，系统自动执行安全停机、结算订单、标记设备故障、生成维护台账和运行告警。
+数据导出模块：支持管理员导出订单、设备、流水、预约、工单、遥测、评价等 CSV 数据，并结合运营报表形成收入、电量、利用率和服务质量分析，为运营管理和报告归档提供依据。
+
+1.2.4 非功能需求
+性能需求：系统应支持高峰时段并发查询、预约和支付结算。
+安全性需求：系统应保护用户账号、手机号和支付数据，接口需具备认证与权限控制。
+可用性需求：界面应清晰易用，游客和注册用户均可快速完成查询、预约和充电操作。
+可靠性需求：充电启停指令必须准确下发，设备状态应及时回传；系统应在启动前校验校园总负载上限，避免集中充电造成配电压力；设备心跳超时应自动告警，恢复心跳后应自动同步在线状态；充电过程中出现高温等危险遥测时，系统应自动断电结算并进入故障保护。
+可扩展性需求：系统采用 web/server 分离架构，后续可替换数据库、接入真实地图、支付和物联网网关。
+
+1.3 用户管理模块
+用户管理模块负责游客注册、账号密码登录、旧密码校验改密、手机号验证码快捷登录、智慧韩园统一认证模拟登录、个人资料维护、车辆档案维护、充电方案预设维护、管理员封禁、恢复与软销号账号。手机号和智慧韩园认证入口可在用户首次登录时自动创建注册用户，使游客能快速转化为系统用户。注册用户可新增、删除车辆档案并设置默认车辆，车辆档案包含车辆名称、车牌或车贴编号、电池容量等信息，用于后续充电预估和订单追踪；注册用户还可保存常用充电方案，按时长、按电量或充满百分比快速复用目标参数。注册用户具有信用分，工单处理结果可影响其预约权限；用户被销号后不能再次登录或使用需要身份认证的功能，历史订单和钱包流水仍保留用户编号便于追溯。
+
+1.4 订单管理模块
+订单管理模块是系统核心业务模块，负责记录用户充电行为并完成费用结算。订单字段包括订单编号、用户编号、充电桩编号、接口编号、车辆编号、车辆名称、开始时间、结束时间、充电模式、目标时长、目标电量、目标百分比、车辆电池容量、预计费用、充电时长、电量、金额、停止原因、支付状态、挪车确认状态和挪车截止时间。系统支持充电中订单实时投影，展示已运行时长、估算电量、估算费用和目标完成进度；当进度达到预设目标时，后端巡检逻辑会自动完成断电、扣费、释放接口和通知写入。结算后，系统会根据后台配置生成 moveDeadlineAt 和 moveStatus，提醒用户在宽限时间内确认已挪车；若超过截止时间仍未确认，系统自动标记为 overdue，发送通知并触发信用分扣减。若用户余额不足，订单支付状态进入待支付，用户可充值后补缴，后台收入统计只计入已支付订单并扣除退款金额，支持已完成订单追溯。用户可对已完成订单提交费用争议、设备异常或服务申诉，系统记录 appealId、appealStatus、appealReason、appealEvidenceUrl 和提交时间，并通知管理员复核。管理员可在后台查看申诉内容和证据链接，标记异常订单、记录处理原因，并对已支付订单执行部分或全额退款；处理后系统同步更新申诉结果、退款金额、用户钱包、交易流水、通知和审计日志。订单完成且支付成功后，用户可提交设备评价，评价结果会回显在订单列表中并进入设备评分统计。
+
+系统通过钱包交易流水实现财务闭环，记录充值、预授权、扣费、补缴和退款行为。已完成订单可生成电子凭证，汇总订单、用户、设备、计费快照、交易流水、退款净额和安全停机追踪编号，便于用户打印归档和管理员审计。管理员可以维护计费、预约与充后挪车规则，包括电价、服务费、最低扣费、默认预授权金额、预约信用分阈值、预约保留时长、爽约扣分值、充后挪车宽限分钟数、充后占位扣分值、每人有效预约上限和单桩队列上限，使订单、账单、预约资源、占位治理和余额变化能够相互追溯。
+
+1.5 充电桩管理模块
+充电桩管理模块维护校园内所有设备的编号、名称、区域、位置、状态、接口数量、可用接口、排队人数、功率、单价、最后心跳时间和离线时间。用户在设备详情中可查看有效预约队列、接口级状态、最近遥测数据、当前活动充电订单和常用收藏人数，并可将高频设备加入或移出常用列表；接口级状态由 connectorStates 表示，包含接口编号、占用状态、关联订单编号、使用用户编号和开始时间，便于用户判断同一充电桩上具体接口是否可用；当设备占用、故障或无可用接口时，用户可订阅可用提醒，系统在设备恢复可用后通过通知中心提醒用户；管理员可新增设备、编辑设备资料、修改状态、处理故障并查看设备告警；删除设备前系统会校验是否存在充电中订单或有效预约，避免影响正在进行的业务。系统还会在地图、设备列表和详情页展示充电桩评分摘要，便于用户选择体验更稳定的设备。
+
+为提高可靠性，系统支持运行告警和维护台账。管理员可发布设备离线、队列过长、故障维修等告警，也可记录巡检、故障排查和维修完成情况，并在维护后同步调整设备状态。维护状态同步会记录原状态、新状态、接口恢复数量和维护单编号；恢复为空闲时系统自动清除离线标记并恢复可用接口，标记故障或离线时自动关闭可用接口，避免故障设备继续被预约或扫码启用。系统会根据离线阈值巡检充电桩最后心跳时间，超过阈值未上报的设备自动标记为离线并生成告警；设备重新上报遥测后自动恢复为在线状态。
+
+系统还记录充电桩遥测数据，包括功率、电压、电流、温度、网络延迟和上报时间。若接入真实物联网网关，可由设备周期性上报；演示环境中管理员可通过后台模拟心跳上报，也可验证设备离线告警与恢复流程。对于正在充电的设备，若温度达到安全阈值，系统会以 safety_temperature 原因自动停止订单，通知用户和管理员，并将设备置为故障状态等待维护。
+
+1.6 工单管理模块
+工单管理模块用于解决“充完不走、未充电占位”和设备故障问题。注册用户可提交文字说明和证据 URL，并在我的工单中查看处理进度、审核结论、审核备注以及关联维护单和告警编号；管理员可查看证据链接、选择已核实、驳回或继续跟进，填写审核备注并处理工单，对违规用户进行信用惩罚；对于“充完不走”场景，系统同时提供订单级自动治理：订单结算后要求用户在宽限时间内确认已挪车，超时未确认会自动进入占位超时记录并扣减信用分；当设备故障工单被核实时，系统会自动下线设备、生成维护台账、发布运行告警并记录审计日志，形成从证据收集到处罚或维修反馈的管理闭环。
+
+1.7 通知、信用与审计模块
+通知模块用于向用户反馈预约、队首到号、设备可用提醒、充电、结算、挪车提醒、工单处理、信用分变更等事件，用户可在通知中心统一查看并标记已读。信用模块记录每次信用分变化的原因、操作人、关联工单或订单和变化后分值，支撑“违规占位”和“充后未挪车”治理。审计模块记录系统关键操作，便于管理员追溯责任和分析异常行为。
+
+2. 系统 UML 基本模型
+
+2.1 需求分析阶段模型
+用例图应包含游客、注册用户、管理员三个参与者，以及地图浏览、状态查询、智能推荐充电桩、注册登录、手机号快捷登录、智慧韩园统一认证登录、收藏常用充电桩、设备可用提醒订阅、预约、取消预约、队首到号提醒、预约超时过期、导航、扫码、选择目标充电模式、充电方案预设管理、查看充电进度、启停充电、订单查询、订单评价、订单申诉、查看设备评分、钱包流水、通知查看、信用记录查看、个人信息管理、车辆档案管理、工单上报、用户封禁/恢复/销号、设备管理、订单管理、异常订单处理、订单退款、活动会话查看、紧急停止充电、工单处理、信用处罚、审计日志查看、遥测查看、设备离线告警、运营报表查看、数据导出等用例。
+
+2.2 基本动态模型
+用户充电时序为：用户登录；前端请求后端查询附近充电桩；用户选择设备并预约；若该预约成为当前队首且设备存在可用接口，后端写入 readyNotifiedAt 和 reservation_ready 通知，前端在预约队列中展示“已到号”；系统根据用户当前位置和充电桩坐标生成校园步行路线；用户到达现场扫码；用户选择充电方案预设，或手动选择按时长、按电量、充满即停模式并选择车辆档案或填写电池容量；前端请求后端预估充电计划，后端识别二维码或设备编号并解析车辆档案和目标参数，返回预计时长、电量、费用、预授权金额、校园当前负载和启动后预计负载；用户确认后，后端校验用户、设备、预约状态、钱包余额和校园总负载上限；后端根据设备功率、计费规则和车辆电池容量计算预计时长、电量和费用；后端记录预授权流水、分配空闲接口、核销对应预约并向充电桩网关发送启动指令；充电桩反馈运行状态；前端持续展示活动会话的进度投影；用户停止、后端巡检发现达到预设条件或管理员紧急停止；后端发送停止指令；系统计算费用并生成最终账单，同时生成挪车确认截止时间；余额充足时系统写入钱包扣费流水并更新用户余额，余额不足时生成待支付账单，用户充值后可补缴；用户确认已挪车则订单 moveStatus 变为 confirmed，若超时未确认则系统自动标记 overdue 并触发信用处罚。
+
+3. 类的设计与实现
+
+3.1 系统设计类
+
+User 用户类：属性包括 userId、username、passwordHash、phone、nickname、description、role、status、creditScore、walletBalance、favoritePileIds、vehicles、chargingPresets、authProvider、campusId、deletedAt、deletedBy；方法包括 register、login、phoneLogin、campusSsoLogin、updateInfo、changePassword、addVehicle、updateVehicle、deleteVehicle、setDefaultVehicle、addChargingPreset、updateChargingPreset、deleteChargingPreset、setDefaultChargingPreset、favoritePile、unfavoritePile、banUser、restoreUser、deleteUser。
+
+Vehicle 车辆档案类：属性包括 vehicleId、userId、name、plateNo、batteryKwh、isDefault、createdAt；方法包括 createVehicle、updateVehicle、deleteVehicle、setDefault。
+
+ChargingPreset 充电方案预设类：属性包括 presetId、userId、name、mode、targetMinutes、targetKwh、targetPercent、preauthAmount、isDefault、createdAt；方法包括 createPreset、updatePreset、deletePreset、setDefault。
+
+Admin 管理员类：继承 User；方法包括 manageUsers、managePiles、manageOrders、processTickets。
+
+ChargingPile 充电桩类：属性包括 pileId、name、location、status、queueLength、powerKw、pricePerKwh、connectors、availableConnectors、connectorStates、favoriteCount、lastHeartbeat、offlineSince、previousStatus；方法包括 createPile、updatePile、deletePile、getStatus、getConnectorStates、updateStatus、toggleFavorite、subscribeAvailability、notifyAvailabilitySubscribers、heartbeat、detectOffline、recoverOnline。
+
+NavigationRoute 导航路线类：属性包括 origin、destination、distanceMeters、walkingMinutes、steps；方法包括 estimateRoute、buildWalkingSteps。
+
+PileRecommendation 推荐充电桩类：属性包括 pileId、score、rank、distanceMeters、walkingMinutes、reasons、origin；方法包括 calculateScore、rankPiles、explainReasons。
+
+Reservation 预约类：属性包括 reservationId、userId、pileId、reservationTime、status、queuePosition、estimatedWaitMinutes、expiresAt、remainingHoldMinutes、readyNotifiedAt、readyPileStatus、usedAt、expiredAt、orderId；方法包括 createReservation、calculateQueueMeta、notifyReady、cancelReservation、markUsed、expireOverdue。
+
+Order 订单类：属性包括 orderId、userId、pileId、connectorNo、vehicleId、vehicleName、mode、targetMinutes、targetKwh、targetPercent、batteryKwh、estimatedMinutes、estimatedEnergyKwh、estimatedAmount、startTime、endTime、durationMinutes、energyKwh、amount、status、paymentStatus、paidAt、stopReason、moveStatus、moveDeadlineAt、movedAt、moveOverdueAt、overstayPenaltyAppliedAt、safetyAlertId、safetyTelemetryId、safetyMaintenanceId、issueStatus、issueReason、appealId、appealStatus、appealReason、appealEvidenceUrl、appealResult、refundAmount；方法包括 createOrder、projectProgress、calculateFee、completeOrder、confirmMoved、markMoveOverdue、payPending、submitAppeal、handleIssue、refund、generateReceipt。
+
+Review 评价类：属性包括 reviewId、orderId、userId、pileId、rating、content、tags、createdAt；方法包括 submitReview、queryReviews、summarizeByPile。
+
+ChargingService 充电控制类：方法包括 normalizePileCode、estimateChargingPlan、estimatePreauth、calculateCampusLoad、validateCampusLoad、startCharging、queryActiveSessions、autoSettleDueSessions、stopCharging、emergencyStop、sendCommand、settleOrder。
+
+ComplaintTicket 工单类：属性包括 ticketId、userId、pileId、type、content、evidenceUrl、status、result、reviewStatus、reviewNote、linkedMaintenanceId、linkedAlertId、pileStatusAfter、processedBy、processedAt；方法包括 submitTicket、reviewEvidence、processTicket、applyCreditPenalty、linkFaultMaintenance。
+
+Notification 通知类：属性包括 notificationId、userId、type、title、content、read、createdAt；方法包括 createNotification、markAsRead、queryNotifications。
+
+AvailabilitySubscription 可用提醒订阅类：属性包括 subscriptionId、userId、pileId、status、createdAt、notifiedAt、cancelledAt、notifyReason；方法包括 subscribe、cancel、notifyWhenAvailable。
+
+CreditRecord 信用记录类：属性包括 recordId、userId、delta、scoreAfter、reason、operatorId、ticketId、createdAt；方法包括 applyCreditChange、queryCreditRecords。
+
+AuditLog 审计日志类：属性包括 auditId、actorId、action、targetType、targetId、detail、createdAt；方法包括 addAuditLog、queryAuditLogs。
+
+Transaction 钱包交易类：属性包括 transactionId、userId、orderId、type、amount、balanceAfter、status、createdAt；方法包括 createTransaction、queryTransactions、payPendingOrder、refundOrder。
+
+PricingSettings 计费配置类：属性包括 pricePerKwh、serviceFee、minCharge、defaultPreauthAmount、reservationCreditThreshold、reservationHoldMinutes、reservationNoShowCreditDelta、postChargeMoveGraceMinutes、postChargeOverstayCreditDelta、maxCampusLoadKw、maxActiveReservationsPerUser、maxQueueLengthPerPile、offlineThresholdMinutes；方法包括 getSettings、updateSettings。
+
+MaintenanceLog 维护记录类：属性包括 maintenanceId、pileId、type、content、operatorId、previousStatus、nextStatus、previousAvailableConnectors、availableConnectorsAfter、createdAt；方法包括 createLog、syncPileStatus、publishRecoveryAlert、queryLogs。
+
+Alert 告警类：属性包括 alertId、level、title、content、createdAt；方法包括 publishAlert、queryAlerts。
+
+Telemetry 遥测类：属性包括 telemetryId、pileId、status、powerKw、voltage、current、temperature、networkLatencyMs、energyKwh、createdAt；方法包括 reportTelemetry、queryTelemetry、recoverOfflinePile、triggerSafetyStop。
+
+OperationReport 运营报表类：属性包括 range、startAt、endAt、totals、byPile、byArea、postChargeOverstays；方法包括 buildReport、calculateRevenue、calculateUtilization、calculateOverstays、summarizeByPile、summarizeByArea。
+
+3.2 类的实现
+当前工程采用 Node.js 原生 HTTP 服务实现 server 层，使用 JSON 文件模拟数据库持久化；web 层采用原生 HTML、CSS 和 JavaScript 实现单页应用。前端只通过 HTTP API 访问后端数据，完成 web/server 分离。
+
+当前实现已经将用户、车辆档案、充电方案预设、充电桩、可用提醒订阅、导航路线、推荐充电桩、预约、订单、评价、工单、钱包交易、通知、信用记录、审计日志、计费配置、告警、遥测、维护记录和运营报表统一封装在后端 API 中。前端按模块调用接口，既可满足学生端账号密码登录、旧密码校验改密、手机号验证码登录、智慧韩园统一认证模拟登录、个人资料、车辆档案和充电方案维护、查询、设备详情查看、接口占用查看、智能推荐查看、常用设备收藏、设备可用提醒订阅、预约、队首到号提醒、校园导航、取消预约、启动前费用预估、校园负载校验、目标充电、实时进度查看、扫码、支付、待支付账单补缴、订单评价、订单申诉、充后挪车确认、通知查看、信用追溯和报修流程，也可支撑管理员端用户封禁、恢复、软销号、活动会话查看、紧急停止、高温遥测安全停机、异常订单处理、申诉复核、退款、充电桩新增/编辑/安全删除、设备维护、维护记录状态同步、计费规则配置、充后挪车规则配置、校园负载规则配置、故障工单联动维护告警、工单证据审核与处罚、评分分析、审计查看、告警发布、心跳模拟、离线检测与恢复、运营报表、数据导出和运营统计。充电启动时，后端根据充电桩接口数量和充电中订单自动选择最小可用接口号写入订单，并计算当前充电中设备功率与待启动设备功率，若启动后超过 maxCampusLoadKw 则拒绝启动；若用户选择车辆档案，订单会保存 vehicleId、vehicleName 和 batteryKwh，充满即停预估使用车辆电池容量；若用户选择充电方案预设，前端会将方案中的 mode、targetMinutes、targetKwh、targetPercent 和 preauthAmount 套用到本次充电请求；订单完成、自动结算或管理员紧急停止后，该接口随充电中订单结束而释放，设备详情接口状态同步恢复为空闲，并触发可用提醒订阅通知，同时订单进入充后挪车确认阶段，超时未确认时自动扣分并写入运营报表。
+
+4. 系统组件图和部署图
+
+4.1 系统组件图
+系统组件包括用户端 Web、后端 API 服务、数据存储、充电桩物联网设备、车辆档案组件、充电方案预设组件、可用提醒组件、导航路线组件、遥测上报组件、钱包与交易流水组件、异常订单与退款组件、评价与评分组件、通知与信用组件、审计日志组件、告警与维护组件、运营报表组件、数据导出组件、第三方地图服务和第三方支付服务。用户端通过 REST API 调用后端；后端访问数据库存储用户、车辆、充电方案、可用提醒订阅、设备、预约、订单、评价、工单、交易流水、通知、信用记录、审计日志、遥测数据和维护台账；后端通过物联网协议与充电桩通信；后端调用地图和支付服务完成导航与结算。
+
+4.2 系统部署图
+部署结构包括客户端设备、Web 静态资源服务器、应用服务器、数据库服务器和校园充电桩设备。用户通过手机或电脑访问 Web；Web 调用应用服务器 API；应用服务器读写数据库并向充电桩发送控制指令；充电桩返回状态和计量数据；系统将处理结果反馈给用户和管理员。
