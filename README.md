@@ -68,8 +68,6 @@ web/                 前端单页应用
 scripts/dev.js       同时启动 web 和 server
 docs/uml.md          UML 用例图、类图、时序图、组件图、部署图
 report.txt           项目研究报告文本
-chargeops_*          原 UI demo 参考稿
-professional_*       设计系统参考稿
 ```
 
 ## 说明
